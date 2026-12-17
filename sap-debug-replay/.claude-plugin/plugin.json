@@ -1,0 +1,6 @@
+{
+  "name": "sap-debug-replay",
+  "version": "0.1.2",
+  "description": "Records SAP debug sessions run through the sap-connect SAP tool and replays them step by step: where it stopped, the stack, and every variable value read",
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "sap-team",
+  "owner": { "name": "SAP team" },
+  "metadata": { "description": "SAP tools for Claude Code: one MCP server for every SAP system, skills for Smart Forms and Fiori tests, and a debug replay pane." },
+  "plugins": [
+    {
+      "name": "sap-connect",
+      "source": "./sap-connect",
+      "description": "Every SAP system through one MCP server (ADT and SAP GUI): connections on a local page, passwords from KeePassXC, debugging, Smart Forms and Fiori test skills.",
+      "version": "0.1.29"
+    },
+    {
+      "name": "sap-debug-replay",
+      "source": "./sap-debug-replay",
+      "description": "Records SAP debug sessions run through the sap-connect SAP tool and replays them step by step in a pane: location, stack and variable values.",
+      "version": "0.1.2"
+    }
+  ]
+}
