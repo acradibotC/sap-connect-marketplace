@@ -7,7 +7,7 @@ description: Build an SAP Smart Form (SSFO) from a sample image, PDF or descript
 
 ADT has no Smart Form editor. This skill builds forms as XML on the local machine and loads them with SAP's own
 classes (`CL_SSF_FB_SMART_FORM` → `FB_GENERATE_FORM`): by default through the `SAP` tool's `smartform` command
-(a temporary report run over ADT, one call), or through SAP GUI and ZSF_DEVTOOL. Proven on S40/324 (S/4, SAP GUI 8.00):
+(a temporary report run over ADT, one call), or through SAP GUI and ZSF_DEVTOOL. Proven on an S/4HANA on-premise system (SAP GUI 8.00):
 `ZSF_HOADON_DIEN`, `ZSF_HD_BANHANG`, `ZSF_JP_SEIKYU`, `ZSF_JP_INVOICE` (A4 landscape).
 
 Skill folder (`<SKILL>` below) = `${CLAUDE_SKILL_DIR}`, the folder holding this file:

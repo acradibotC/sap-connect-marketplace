@@ -1,6 +1,6 @@
 # SAP team plugins for Claude Code
 
-Private marketplace for the team. Claude Code only (Windows): `sap-connect` ships `bin/vsp.exe`, a local MCP server.
+Marketplace for the team. Claude Code only (Windows): `sap-connect` ships `bin/vsp.exe`, a local MCP server.
 
 | Plugin | What it does |
 |---|---|
@@ -32,3 +32,7 @@ then reconnect `sap` in `/mcp`.
 
 - Never commit passwords, cookies, `.env`, `.kdbx` or connection files.
 - A new version: bump `version` in the plugin's `.claude-plugin/plugin.json` and in `.claude-plugin/marketplace.json`, commit, push.
+
+## License
+
+MIT (see `LICENSE`). `bin/vsp.exe` is built from a fork of [oisee/vibing-steampunk](https://github.com/oisee/vibing-steampunk) (MIT, copyright Alice Vinogradova and contributors).
