@@ -1,5 +1,5 @@
 {
-  "name": "sap-team",
+  "name": "acradibotC",
   "owner": { "name": "SAP team" },
   "metadata": { "description": "SAP tools for Claude Code: one MCP server for every SAP system, skills for Smart Forms and Fiori tests, and a debug replay pane." },
   "plugins": [

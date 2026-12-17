@@ -12,9 +12,9 @@ Private marketplace for the team. Claude Code only (Windows): `sap-connect` ship
 Prerequisites: Claude Code on Windows, Git with access to this repository (Git Credential Manager signs in once), KeePassXC with the browser integration on, SAP GUI for Windows for the SAP GUI fallback, Node.js for the Smart Form scripts.
 
 ```
-/plugin marketplace add <owner>/sap-connect-marketplace
-/plugin install sap-connect@sap-team
-/plugin install sap-debug-replay@sap-team
+/plugin marketplace add acradibotC/sap-connect-marketplace
+/plugin install sap-connect@acradibotC
+/plugin install sap-debug-replay@acradibotC
 ```
 
 Restart Claude Code (or `/mcp` → reconnect `sap`), then add your SAP systems on the management page: `/sap-connect:sap manage`. Passwords stay in KeePassXC; nothing in this repository holds one.
@@ -22,8 +22,8 @@ Restart Claude Code (or `/mcp` → reconnect `sap`), then add your SAP systems o
 ## Update
 
 ```
-/plugin marketplace update sap-team
-/plugin update sap-connect@sap-team
+/plugin marketplace update acradibotC
+/plugin update sap-connect@acradibotC
 ```
 
 then reconnect `sap` in `/mcp`.
