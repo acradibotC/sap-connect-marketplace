@@ -1,4 +1,4 @@
-// sfgen: build SAP Smart Form XML from a compact spec, using node templates taken from SF_EXAMPLE_01.
+// sfgen: build SAP Smart Form XML from a compact spec, using node templates taken from SF_EXAMPLE_01 (exported from the user's own system).
 // The example XML (exported with ZSF_DEVTOOL mode E) supplies the exact node shapes SAP expects.
 const fs = require('fs');
 const { parse, serialize, E, child, all, txt } = require('./xdom');

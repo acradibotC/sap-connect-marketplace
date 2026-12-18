@@ -1,6 +1,6 @@
 // ZSF_JP_SEIKYU: Japanese billing statement (請求書) laid out like a postcard-style bill.
 // Fictitious issuer and customer; no real company name, seal or logo.
-// usage: node build_seikyu.js <sf_example_01.xml> <out.xml>
+// usage: node build_seikyu.js <sf_example_01.xml exported from your SAP system> <out.xml>
 const fs = require('fs');
 // The skill's scripts: SF_SCRIPTS when set (a copy of this file elsewhere), else ../scripts next to it.
 const SK = process.env.SF_SCRIPTS || require('path').join(__dirname, '..', 'scripts');

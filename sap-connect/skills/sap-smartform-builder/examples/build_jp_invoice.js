@@ -1,6 +1,6 @@
 // ZSF_JP_INVOICE: Japanese-English translation invoice (請求書 Invoice), A4 landscape.
 // Layout follows samples/jp_invoice_sample.webp; every name, phone, mail, URL and bank account here is fictitious.
-// usage: node build_jp_invoice.js <sf_example_01.xml> <out.xml>
+// usage: node build_jp_invoice.js <sf_example_01.xml exported from your SAP system> <out.xml>
 const fs = require('fs');
 // The skill's scripts: SF_SCRIPTS when set (a copy of this file elsewhere), else ../scripts next to it.
 const SK = process.env.SF_SCRIPTS || require('path').join(__dirname, '..', 'scripts');

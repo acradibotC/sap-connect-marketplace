@@ -551,7 +551,7 @@ export const register: Register = on => {
       // recording is a bystander: the tool's answer goes back untouched
     }
     return ran
-  })
+  }).catch(($, e, next) => next(e)) // a recording that fails never stands in the way of the tool
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Input } = $.ui.resolve(e)

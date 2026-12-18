@@ -12,8 +12,7 @@ classes (`CL_SSF_FB_SMART_FORM` → `FB_GENERATE_FORM`): by default through the 
 
 Skill folder (`<SKILL>` below) = `${CLAUDE_SKILL_DIR}`, the folder holding this file:
 - `scripts/xdom.js`, `scripts/sfgen.js` – XML DOM and the form builder; `scripts/abap_snippets.js` – shared ABAP FORMs
-  (`fmt_so` thousands separator, `doc_so` Vietnamese amount in words); `scripts/sf_example_01.xml` – SAP's
-  SF_EXAMPLE_01 exported, the source of node templates; `scripts/outline.js` – prints a form XML as a tree.
+  (`fmt_so` thousands separator, `doc_so` Vietnamese amount in words); `scripts/outline.js` – prints a form XML as a tree.
 - `abap/zsf_devtool.prog.abap` – helper report; `abap/zsf_demo_drv.prog.abap` – driver example.
 - `examples/build_banhang.js` (VN sales invoice), `examples/build_seikyu.js` (JP bill), `examples/build_jp_invoice.js`
   (JP translation invoice: landscape, per-cell borders, `sample` for mode R) – complete specs.
@@ -37,7 +36,13 @@ Skill folder (`<SKILL>` below) = `${CLAUDE_SKILL_DIR}`, the folder holding this 
    in method `create_style`; add `para( … )` / `chr( … )` lines there for new ones).
 3. Output devices: `SELECT padest, patype FROM tsp03`. Use a Unicode device: `PDFUC` (e.g. LOPL) for PDF,
    `SWINCF` (e.g. LOCL) for preview. Non-Unicode devices print Vietnamese letters as `#`.
-4. If the system has no `SF_EXAMPLE_01`, use the bundled `scripts/sf_example_01.xml` anyway (it is only a template source).
+4. Node templates: `sfgen.js` copies its nodes from SAP's standard form `SF_EXAMPLE_01`, exported from the user's
+   own system once per machine (the skill ships no SAP content). Look for `<TEMPLATE>` =
+   `%USERPROFILE%/.sap-smartform/sf_example_01.xml` (`~/.sap-smartform/…` elsewhere); missing → export it (no form is
+   changed; a temporary report runs in $TMP, so a read-only system refuses it): `SAP(system=…, action="system", params={"type":"smartform", "form":"SF_EXAMPLE_01",
+   "export_file":"<TEMPLATE>"})` (create the folder first). The XML is written by the server; it does not pass
+   through the chat. A system without `SF_EXAMPLE_01` (it ships with every SAP system that has Smart Forms): tell the user
+   and ask for another system to export it from.
 
 ## Steps for one form
 
@@ -48,7 +53,7 @@ Skill folder (`<SKILL>` below) = `${CLAUDE_SKILL_DIR}`, the folder holding this 
 2. **Write the spec** `build_<form>.js` next to the user's project files: copy an example (they load the scripts from
    `<SKILL>/scripts` through the environment variable `SF_SCRIPTS`: run them as `SF_SCRIPTS=<SKILL>/scripts node build_<form>.js …`, so they work from any folder). Plan heights
    before writing (see Pitfalls). Spec reference below.
-3. **Generate:** `node build_<form>.js <SKILL>/scripts/sf_example_01.xml <out>.xml`. With `spec.sample` and
+3. **Generate:** `node build_<form>.js <TEMPLATE> <out>.xml`. With `spec.sample` and
    `writeOutputs(spec, xml, out)` this also writes `<out>.data.txt` (sample values for mode R) and
    `<form>_drv.prog.abap` (driver). Optional check: `node <SKILL>/scripts/outline.js <out>.xml`.
 4. **Upload, generate, run – one ADT call** (default):

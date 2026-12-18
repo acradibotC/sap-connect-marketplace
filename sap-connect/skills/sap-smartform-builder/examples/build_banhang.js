@@ -1,6 +1,6 @@
 // ZSF_HD_BANHANG: Vietnamese sales invoice ("Hóa đơn bán hàng") laid out like a printed e-invoice.
 // Fictitious seller and buyer; no real brand, logo or digital signature.
-// usage: node build_banhang.js <sf_example_01.xml> <out.xml>
+// usage: node build_banhang.js <sf_example_01.xml exported from your SAP system> <out.xml>
 const fs = require('fs');
 // The skill's scripts: SF_SCRIPTS when set (a copy of this file elsewhere), else ../scripts next to it.
 const SK = process.env.SF_SCRIPTS || require('path').join(__dirname, '..', 'scripts');
