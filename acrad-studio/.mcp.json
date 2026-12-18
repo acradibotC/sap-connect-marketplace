@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "acrad": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/acrad-studio.exe",
+      "args": ["mcp"]
+    }
+  }
+}
