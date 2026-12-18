@@ -7,7 +7,7 @@
       "name": "sap-connect",
       "source": "./sap-connect",
       "description": "Every SAP system through one MCP server (ADT and SAP GUI): connections on a local page, passwords from KeePassXC, debugging, Smart Forms and Fiori test skills.",
-      "version": "0.1.32"
+      "version": "0.1.34"
     },
     {
       "name": "sap-debug-replay",
