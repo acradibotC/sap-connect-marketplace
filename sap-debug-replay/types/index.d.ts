@@ -21,6 +21,9 @@ export type Recording = {
   frames: Frame[]
 }
 
+/** Lines of one program or include, as the SAP tool printed them: number → text. */
+export type Source = { at: string; lines: Record<string, string> }
+
 export type Replay = {
   recordings: Recording[] // newest last
   sel: number // index into recordings
@@ -29,6 +32,10 @@ export type Replay = {
   confirmClear?: boolean // "Clear all" pressed once, waiting for the second press
   showAllVars?: boolean // every variable, not the first VARS_SHOWN
   fullStack?: boolean // the whole call stack, not the frames that changed
+  sources?: Record<string, Source> // by program or include name, upper case
+  filter?: string // variable name filter; one match shows its history
+  onlyChanged?: boolean // only the variables that changed at this step
+  exported?: string // where the last export was written
 }
 
 declare module 'claude-code' {
