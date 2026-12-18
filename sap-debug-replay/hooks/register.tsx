@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Frame, Recording, Replay, Var } from '../types'
+import type { Frame, Recording, Replay, Source, Var } from '../types'
 
 // A "replay theater" for SAP debugging. Every debug call the model makes
 // through the sap-connect SAP tool (action "debug") is watched, never changed:
@@ -336,6 +336,148 @@ export function trail(rec: Recording, upTo: number): { text: string; current: bo
   return out
 }
 
+// --- source the model read ------------------------------------------------
+
+const MAX_SOURCES = 30 // programs and includes kept
+const MAX_SOURCE_LINES = 20000
+const SRC_KEY = 'sources-1'
+
+/**
+ * The lines of a read answer: a range read is numbered under "* lines a–b of
+ * n"; a whole read is the bare source, numbered from 1. Undefined when the
+ * answer is neither (an error, a summary, a "not modified").
+ */
+export function parseSource(text: string, ranged: boolean): Record<string, string> | undefined {
+  const all = text.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n')
+  if (/^\* lines \d+\D+\d+ of \d+/.test(all[0] ?? '')) {
+    const out: Record<string, string> = {}
+    for (const l of all.slice(1)) {
+      const m = /^\s*(\d+)  (.*)$/.exec(l)
+      if (m) out[String(Number(m[1]))] = m[2]!
+    }
+    return Object.keys(out).length ? out : undefined
+  }
+  if (ranged || !text.trim() || all.length > MAX_SOURCE_LINES) return undefined
+  const out: Record<string, string> = {}
+  all.forEach((l, k) => (out[String(k + 1)] = l))
+  return out
+}
+
+/** Keeps what a read of PROG or INCL <name> showed, merged with earlier reads. */
+export function keepSource(r: Replay, name: string, lines: Record<string, string>, whole: boolean): Replay {
+  const key = name.toUpperCase()
+  const old = r.sources?.[key]
+  const merged = whole ? lines : { ...(old?.lines ?? {}), ...lines }
+  const rest = Object.entries(r.sources ?? {}).filter(([k]) => k !== key)
+  rest.push([key, { at: now(), lines: merged }])
+  return { ...r, sources: Object.fromEntries(rest.slice(-MAX_SOURCES)) }
+}
+
+/** The object a stop's source is in: its include, or the program itself. */
+export function sourceKey(where: string): string {
+  const p = placeOf(where)
+  return (p.include || p.program).toUpperCase()
+}
+
+/** Up to `around` lines either side of the stop that a read has shown. */
+export function codeAt(r: Replay, f: Frame, around = 6): { n: number; text: string; current: boolean }[] {
+  const src = r.sources?.[sourceKey(f.where)]
+  const line = Number(placeOf(f.where).line)
+  if (!src || !line) return []
+  const out: { n: number; text: string; current: boolean }[] = []
+  for (let n = Math.max(1, line - around); n <= line + around; n++) {
+    const t = src.lines[String(n)]
+    if (t !== undefined) out.push({ n, text: t, current: n === line })
+  }
+  return out
+}
+
+// --- one variable across the steps -------------------------------------------
+
+/** Every step that read variable `name`, with its value and whether it changed. */
+export function history(rec: Recording, name: string): { step: number; value: string; changed: boolean }[] {
+  const out: { step: number; value: string; changed: boolean }[] = []
+  let prev: string | undefined
+  rec.frames.forEach((f, k) => {
+    const v = f.vars.find(x => x.name === name)
+    if (!v) return
+    out.push({ step: k, value: v.value, changed: prev !== undefined && prev !== v.value })
+    prev = v.value
+  })
+  return out
+}
+
+/** The variables a filter keeps: a name containing it, and changed ones only on request. */
+export function filterVars<T extends { v: Var; changed: boolean }>(vars: T[], filter: string, onlyChanged: boolean): T[] {
+  const q = filter.trim().toUpperCase()
+  return vars.filter(x => (!q || x.v.name.toUpperCase().includes(q)) && (!onlyChanged || x.changed))
+}
+
+// --- export ---------------------------------------------------------------
+
+const md = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ')
+
+/** The recording as Markdown: each step's place, code, stack and the variables read there. */
+export function toMarkdown(r: Replay, rec: Recording): string {
+  const out: string[] = []
+  out.push(`# SAP debug replay: ${programOf(rec)}`, '')
+  out.push(`- System: ${rec.system || '?'}`, `- User: ${rec.user || '?'}`, `- Started: ${rec.startedAt}`, `- Steps: ${rec.frames.length}`, '')
+  rec.frames.forEach((f, k) => {
+    const p = placeOf(f.where)
+    const prev = k > 0 ? rec.frames[k - 1] : undefined
+    out.push(`## Step ${k + 1}: line ${p.line || '?'} (${f.kind === 'stop' ? 'stopped at the breakpoint' : f.kind})`, '')
+    out.push(`- Program: \`${p.program || '?'}\`${p.include ? `, include \`${p.include}\`` : ''}`)
+    if (f.what) out.push(`- Block: ${f.what}`)
+    const move = stackMove(prev, f)
+    if (move) out.push(`- Stack: ${MOVE_TEXT[move]}`)
+    out.push('')
+    const code = codeAt(r, f, 3)
+    if (code.length) {
+      out.push('```abap')
+      for (const c of code) out.push(`${c.current ? '>' : ' '} ${String(c.n).padStart(5)}  ${c.text}`)
+      out.push('```', '')
+    }
+    if (f.stack.length > 1) {
+      out.push('Call stack:', '')
+      for (const s of f.stack.slice(0, 8)) out.push(`1. \`${s}\``)
+      if (f.stack.length > 8) out.push(`1. … ${f.stack.length - 8} more`)
+      out.push('')
+    }
+    const read = varsAt(rec, k).filter(x => x.fresh)
+    if (read.length) {
+      out.push('| Variable | Type | Value | |', '|---|---|---|---|')
+      for (const x of orderVars(read)) out.push(`| \`${md(x.v.name)}\` | ${md(x.v.type)} | ${md(x.v.value) || '(empty)'} | ${x.changed ? 'changed' : ''} |`)
+      out.push('')
+    }
+  })
+  return out.join('\n')
+}
+
+const stamp = (iso: string) => {
+  const d = new Date(iso)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return isNaN(+d) ? 'unknown' : `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`
+}
+
+/** Writes the shown recording to debug-replays/ in the project; returns the path. */
+async function exportShown($: Api): Promise<string> {
+  const r = await read($, replay)
+  const rec = r.recordings[r.sel]
+  if (!rec) throw new Error('no recording to export')
+  const root = await $.session.root()
+  const name = programOf(rec).replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'debug'
+  const path = `${root.replace(/[\\/]+$/, '')}/debug-replays/${name}-${stamp(rec.startedAt)}.md`
+  await $.fs.write(path, toMarkdown(r, rec))
+  await change($, y => ({ ...y, exported: path }))
+  return path
+}
+
+async function saveSources($: Api, r: Replay) {
+  try {
+    await $.store.set(SRC_KEY, r.sources ?? {})
+  } catch {}
+}
+
 // --- hooks ----------------------------------------------------------------
 
 export const register: Register = on => {
@@ -351,10 +493,24 @@ export const register: Register = on => {
         }
       } catch {}
     }
+    if (!(await read($, replay)).sources) {
+      try {
+        const src = await $.store.get(SRC_KEY)
+        if (src && typeof src === 'object') await update($, replay, y => ({ ...y, sources: src as Record<string, Source> }))
+      } catch {}
+    }
     return next(e)
   })
 
-  on('command.run', { command: 'sap-replay' }, async $ => {
+  on('command.run', { command: 'sap-replay' }, async ($, e) => {
+    if (e.args.trim().toLowerCase() === 'export') {
+      try {
+        const path = await exportShown($)
+        return { text: 'SAP debug replay exported to ' + path }
+      } catch (err) {
+        return { text: 'SAP debug replay: nothing exported (' + (err instanceof Error ? err.message : String(err)) + ')' }
+      }
+    }
     await $.ui.open({ id: PANE, title: TITLE })
     const r = await read($, replay)
     return { text: r.recordings.length ? `SAP debug replay: ${r.recordings.length} recording(s).` : 'SAP debug replay opened; no debug session recorded yet.' }
@@ -366,6 +522,19 @@ export const register: Register = on => {
     try {
       if (!String(e.tool).endsWith('__SAP')) return ran
       const args = e as unknown as Record<string, unknown>
+      if (String(args.action ?? '').toLowerCase() === 'read' && ran.isError !== true) {
+        const m = /^(PROG|INCL)\s+(\S+)\s*$/i.exec(String(args.target ?? '').trim())
+        const params = (args.params ?? {}) as Record<string, unknown>
+        const odd = ['method', 'include', 'summary', 'include_hash', 'if_none_match'].some(k => params[k] !== undefined && params[k] !== false)
+        const ranged = ['start_line', 'end_line', 'offset', 'limit'].some(k => params[k] !== undefined)
+        const lines = m && !odd && typeof ran.text === 'string' ? parseSource(ran.text, ranged) : undefined
+        if (m && lines) {
+          let after: Replay = empty
+          await update($, replay, y => (after = keepSource(y, m[2]!, lines, !ranged)))
+          await saveSources($, after)
+        }
+        return ran
+      }
       if (String(args.action ?? '').toLowerCase() !== 'debug') return ran
       const target = String(args.target ?? '').toUpperCase()
       if (!['LISTEN', 'RUN', 'ATTACH', 'STEP', 'GET_STACK', 'GET_VARIABLES', 'DETACH'].includes(target)) return ran
@@ -385,7 +554,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const { Box, Text, Button, Input } = $.ui.resolve(e)
     const r = await read($, replay)
     const rec = r.recordings[r.sel]
 
@@ -403,7 +572,14 @@ export const register: Register = on => {
     const i = Math.min(r.frame, Math.max(0, n - 1))
     const f = rec.frames[i]
     const vars = f ? orderVars(varsAt(rec, i)) : []
-    const shownVars = r.showAllVars ? vars : vars.slice(0, VARS_SHOWN)
+    const filter = r.filter ?? ''
+    const kept = filterVars(vars, filter, r.onlyChanged === true)
+    const shownVars = r.showAllVars || filter ? kept : kept.slice(0, VARS_SHOWN)
+    // One variable left by the filter (or named exactly) shows its history.
+    const watched = filter.trim()
+      ? (kept.length === 1 ? kept[0]!.v.name : kept.find(x => x.v.name.toUpperCase() === filter.trim().toUpperCase())?.v.name)
+      : undefined
+    const code = f ? codeAt(r, f) : []
     const go = (to: number) => change($, x => ({ ...x, frame: Math.max(0, Math.min(to, n - 1)) }))
     const width = Math.max(30, (e.props.bodyColumns ?? 60) - 4)
 
@@ -447,12 +623,22 @@ export const register: Register = on => {
             onPress={() => { stop(); return change($, y => dropRecording(y, y.sel), true) }} />
           {r.confirmClear
             ? <Button key="clear-yes" label={`Yes, delete all ${r.recordings.length}`}
-                onPress={() => { stop(); return change($, () => ({ ...empty }), true) }} />
+                onPress={() => { stop(); return change($, y => ({ ...empty, sources: y.sources }), true) }} />
             : <Button key="clear" label="Clear all" variant="secondary"
                 onPress={() => change($, y => ({ ...y, confirmClear: true }))} />}
           {r.confirmClear && <Button key="clear-no" label="Cancel" variant="secondary"
             onPress={() => change($, y => ({ ...y, confirmClear: false }))} />}
+          <Button key="export" label="⤓ Export Markdown" variant="secondary"
+            onPress={async () => {
+              try {
+                const path = await exportShown($)
+                $.ui.toast('Exported to ' + path)
+              } catch (err) {
+                $.ui.toast('Nothing exported: ' + (err instanceof Error ? err.message : String(err)))
+              }
+            }} />
         </Box>
+        {r.exported && <Text dimColor>{short('Exported: ' + r.exported, width + 20)}</Text>}
 
         {nav('')}
 
@@ -472,6 +658,19 @@ export const register: Register = on => {
             <Text dimColor>{f.kind === 'stop' ? 'Stopped at the breakpoint' : f.kind} · {hhmm(f.at)}</Text>
           </Box>
         )}
+
+        {f && (code.length > 0
+          ? (
+            <Box flexDirection="column">
+              <Text weight="semibold">Code  <Text dimColor>{sourceKey(f.where)}</Text></Text>
+              {code.map(c => (
+                <Text key={'code-' + c.n} mono bold={c.current} color={c.current ? 'cyan' : undefined} dimColor={!c.current}>
+                  {short((c.current ? '▶ ' : '  ') + String(c.n).padStart(5) + '  ' + c.text, width)}
+                </Text>
+              ))}
+            </Box>
+          )
+          : <Text dimColor>{short('Code: ask Claude to read ' + (placeOf(f.where).include ? 'INCL ' : 'PROG ') + sourceKey(f.where) + ' and it shows here.', width + 20)}</Text>)}
 
         {n > 1 && (
           <Box flexDirection="row" gap={1} flexWrap="wrap">
@@ -515,7 +714,17 @@ export const register: Register = on => {
               label={r.showAllVars ? 'Show fewer' : `Show all ${vars.length} variables`}
               onPress={() => change($, y => ({ ...y, showAllVars: !y.showAllVars }))} />}
           </Box>
+          <Box flexDirection="row" gap={1} flexWrap="wrap" alignItems="center">
+            <Input key="var-filter" label="Find" placeholder="variable name; one match shows its history" value={filter} submitLabel="find"
+              onInput={v => { void change($, y => ({ ...y, filter: v })) }}
+              onSubmit={v => { void change($, y => ({ ...y, filter: v })) }} />
+            <Button key="only-changed" variant="secondary" label={r.onlyChanged ? 'All variables' : 'Changed here only'}
+              onPress={() => change($, y => ({ ...y, onlyChanged: !y.onlyChanged }))} />
+            {filter && <Button key="filter-clear" variant="secondary" label="✕ Clear"
+              onPress={() => change($, y => ({ ...y, filter: '' }))} />}
+          </Box>
           {vars.length === 0 && <Text dimColor>None read at this step.</Text>}
+          {vars.length > 0 && kept.length === 0 && <Text dimColor>No variable matches.</Text>}
           {shownVars.map(({ v, fresh, changed, from }) => (
             <Text mono color={changed ? 'yellow' : undefined} dimColor={!fresh}>
               {changed ? '● ' : fresh ? '  ' : '· '}{short(`${v.name} = ${v.value || '(empty)'}`, width)}{fresh ? '' : `  (step ${from + 1})`}
@@ -523,6 +732,23 @@ export const register: Register = on => {
           ))}
           {vars.some(x => x.changed) && <Text dimColor>● changed at this step · dim: read at an earlier step</Text>}
         </Box>
+
+        {watched && (() => {
+          const hist = history(rec, watched)
+          return (
+            <Box flexDirection="column" borderStyle="round" paddingX={1}>
+              <Text weight="semibold">History of {watched}  <Text dimColor>({hist.length} read{hist.length === 1 ? '' : 's'})</Text></Text>
+              {hist.length === 0 && <Text dimColor>Not read at any step.</Text>}
+              {hist.slice(-30).map(x => (
+                <Button key={'hist-' + x.step} variant="secondary"
+                  label={short((x.step === i ? '▶' : ' ') + (x.changed ? '●' : ' ') + ' step ' + (x.step + 1) + ': ' + (x.value || '(empty)'), width)}
+                  onPress={() => change($, y => ({ ...y, frame: x.step }))} />
+              ))}
+              {hist.length > 30 && <Text dimColor>… the first {hist.length - 30} reads not shown</Text>}
+              <Text dimColor>● the value changed at that step · press a step to go there</Text>
+            </Box>
+          )
+        })()}
 
         {nav('-bottom')}
       </Box>

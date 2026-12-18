@@ -382,3 +382,106 @@ test('the components listed under a structure are recorded under its name', asyn
   expect(await ui.find({ type: 'Text', text: /^. NAME = / })).toBeUndefined()
   await ui.unmount()
 })
+
+// --- code, variable history, filter, export ----------------------------------
+
+const SOURCE = Array.from({ length: 40 }, (_, k) => `* line ${k + 1}`).join('\n')
+const RANGE = `* lines 28–31 of 40
+28  START-OF-SELECTION.
+29    PERFORM load.
+30    PERFORM show.
+31  END-OF-SELECTION.
+`
+
+function full(on: any, sources: Record<string, string>) {
+  let reads = 0
+  engine(on, e => {
+    if ((e as any).action === 'read') return (e.params as any)?.start_line ? RANGE : sources[String(e.target)] ?? ''
+    if (e.target === 'GET_VARIABLES') {
+      if (e.params?.variable_ids) return ROW
+      reads++
+      return reads === 1 ? VARS_BEFORE : VARS_AFTER
+    }
+    const map: Record<string, string> = { LISTEN, STEP, DETACH: 'Debuggee released and the debug session closed.' }
+    return map[String(e.target)] ?? ''
+  })
+}
+
+test('the code around the stop shows once Claude read the program, a range over the whole read', async ($, on) => {
+  full(on, { 'PROG ZDEMO_WORKLIST': SOURCE })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.tool.call({ tool: TOOL, system: 'dev', action: 'read', target: 'PROG ZDEMO_WORKLIST', params: {} })
+  await debugRun($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text', text: /▶ +30  \* line 30/ }))).toBeTruthy()
+  expect((await ui.find({ type: 'Text', text: /24  \* line 24/ }))).toBeTruthy()
+  await ui.unmount()
+
+  // a later range read replaces those lines and keeps the rest
+  await $.tool.call({ tool: TOOL, system: 'dev', action: 'read', target: 'PROG ZDEMO_WORKLIST', params: { start_line: 28, end_line: 31 } })
+  const ui2 = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await ui2.find({ type: 'Text', text: /▶ +30 {4}PERFORM show\./ }))).toBeTruthy()
+  expect((await ui2.find({ type: 'Text', text: /24  \* line 24/ }))).toBeTruthy()
+  await ui2.unmount()
+})
+
+test('without the source the pane says what to read; a class read is not taken for it', async ($, on) => {
+  full(on, { 'CLAS ZCL_DEMO': SOURCE })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.tool.call({ tool: TOOL, system: 'dev', action: 'read', target: 'CLAS ZCL_DEMO', params: {} })
+  await debugRun($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text', text: /ask Claude to read PROG ZDEMO_WORKLIST/ }))).toBeTruthy()
+  await ui.unmount()
+})
+
+test('a filter leaving one variable shows its history, and a step in it is pressed to go there', async ($, on) => {
+  full(on, {})
+  await debugRun($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.input({ key: 'var-filter', text: 'gt_rows', kind: 'change' })
+  // GT_ROWS and GT_ROWS[1]-STATUS match: the exact name wins
+  expect((await ui.find({ type: 'Text', text: /History of GT_ROWS/ }))).toBeTruthy()
+  expect((await ui.find({ type: 'Button', key: 'hist-0' }))?.text).toContain('step 1: [0 lines]')
+  expect((await ui.find({ type: 'Button', key: 'hist-1' }))?.text).toContain('● step 2: [2 lines]')
+  expect((await ui.find({ type: 'Text', text: /P_AUART =/ }))).toBeUndefined()
+  await ui.press({ key: 'hist-0' })
+  expect((await ui.find({ type: 'Text', text: /📍/ }))?.text).toBe('📍 Line 29')
+  await ui.press({ key: 'filter-clear' })
+  expect((await ui.find({ type: 'Text', text: /P_AUART =/ }))).toBeTruthy()
+  await ui.unmount()
+})
+
+test('changed here only keeps the variables that changed at this step', async ($, on) => {
+  full(on, {})
+  await debugRun($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'only-changed' })
+  expect((await ui.find({ type: 'Text', text: /GT_ROWS = \[2 lines\]/ }))).toBeTruthy()
+  expect((await ui.find({ type: 'Text', text: /P_AUART =/ }))).toBeUndefined()
+  await ui.unmount()
+})
+
+test('export writes the recording as Markdown into debug-replays of the project', async ($, on) => {
+  full(on, { 'PROG ZDEMO_WORKLIST': SOURCE })
+  const written: { path: string; text: string }[] = []
+  on('session.root', () => ({ value: '/work/proj' }))
+  on('fs.write', (_: unknown, e: { path: string; text: string }) => {
+    written.push({ path: e.path, text: e.text })
+    return { value: undefined }
+  })
+  await $.session.start({ cwd: '/work/proj', surface: 'desktop', isInteractive: true })
+  await $.tool.call({ tool: TOOL, system: 'dev', action: 'read', target: 'PROG ZDEMO_WORKLIST', params: {} })
+  await debugRun($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'export' })
+  expect(written).toHaveLength(1)
+  expect(written[0]!.path).toMatch(/[\\/]work[\\/]proj[\\/]debug-replays[\\/]ZDEMO_WORKLIST-\d{8}-\d{6}\.md$/)
+  const text = written[0]!.text
+  expect(text).toContain('# SAP debug replay: ZDEMO_WORKLIST')
+  expect(text).toContain('## Step 2: line 30 (stepOver)')
+  expect(text).toContain('>    30  * line 30')
+  expect(text).toContain('| `GT_ROWS` | TT_ROW | [2 lines] → GT_ROWS | changed |')
+  expect((await ui.find({ type: 'Text', text: /Exported: .*debug-replays/ }))).toBeTruthy()
+  await ui.unmount()
+})

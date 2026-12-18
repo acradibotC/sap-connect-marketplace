@@ -13,7 +13,7 @@
       "name": "sap-debug-replay",
       "source": "./sap-debug-replay",
       "description": "Records SAP debug sessions run through the sap-connect SAP tool and replays them step by step in a pane: location, stack and variable values.",
-      "version": "0.1.2"
+      "version": "0.1.3"
     }
   ]
 }
