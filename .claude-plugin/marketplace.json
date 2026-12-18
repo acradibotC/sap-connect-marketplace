@@ -1,7 +1,7 @@
 {
   "name": "acradibotC",
   "owner": {
-    "name": "SAP team"
+    "name": "acradibotC (Nguyen Tuan Anh)"
   },
   "metadata": {
     "description": "SAP tools for Claude Code: one MCP server for every SAP system, skills for Smart Forms and Fiori tests, and a debug replay pane."
