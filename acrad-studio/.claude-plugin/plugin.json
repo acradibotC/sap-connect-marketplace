@@ -1,7 +1,7 @@
 {
   "name": "acrad-studio",
   "displayName": "Acrad Studio",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "An AI workspace for SAP data in the browser pane: ask in plain language, get answers with data cards. Read-only; reaches SAP through the sap-connect hub.",
   "author": { "name": "acradibotC (Nguyen Tuan Anh)" },
   "license": "MIT",
