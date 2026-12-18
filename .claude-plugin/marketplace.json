@@ -29,7 +29,7 @@
       "name": "acrad-studio",
       "source": "./acrad-studio",
       "description": "Acrad Studio: an AI workspace for SAP data in the browser pane. Ask in plain language, get answers with data cards. Read-only; needs sap-connect.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "acradibotC (Nguyen Tuan Anh)"
       }
