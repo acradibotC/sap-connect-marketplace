@@ -6,6 +6,7 @@ Marketplace for the team. Claude Code only (Windows): `sap-connect` ships `bin/v
 |---|---|
 | `sap-connect` | One MCP server (`SAP`, `SAP_GUI`) for every SAP system: ADT read/edit/debug, SAP GUI fallback, connections managed on a local page (`/sap-connect:sap manage`), passwords from KeePassXC. Skills: `sap-connect`, `sap-smartform-builder`, `fiori-playwright-test`. |
 | `sap-debug-replay` | Records debug sessions of the `SAP` tool and replays them step by step in a pane (`/sap-replay`). |
+| `acrad-studio` | An AI workspace for SAP data in the browser pane (`/acrad-studio:open`): ask in plain language, get answers with tables and charts. Read-only; uses the `sap-connect` hub, which it starts with `SAP_READ_ONLY`. Needs `sap-connect`. |
 
 ## Install
 
@@ -15,9 +16,12 @@ Prerequisites: Claude Code on Windows, Git with access to this repository (Git C
 /plugin marketplace add acradibotC/sap-connect-marketplace
 /plugin install sap-connect@acradibotC
 /plugin install sap-debug-replay@acradibotC
+/plugin install acrad-studio@acradibotC
 ```
 
 Restart Claude Code (or `/mcp` → reconnect `sap`), then add your SAP systems on the management page: `/sap-connect:sap manage`. Passwords stay in KeePassXC; nothing in this repository holds one.
+
+Acrad Studio: run `/acrad-studio:open` and open the link in the browser pane. It lists the systems from its own `settings.json` (in `%APPDATA%\acrad-studio`) and asks the hub with read-only tools only.
 
 ## Update
 
@@ -32,6 +36,7 @@ then reconnect `sap` in `/mcp`.
 
 - Never commit passwords, cookies, `.env`, `.kdbx` or connection files.
 - A new version: bump `version` in the plugin's `.claude-plugin/plugin.json` and in `.claude-plugin/marketplace.json`, commit, push.
+- `acrad-studio/` is built, not edited here: run `scripts/release-plugin.sh <this folder> <version>` in the sap-acrad-studio repository, then commit the result.
 
 ## License
 
