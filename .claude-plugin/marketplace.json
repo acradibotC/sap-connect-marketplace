@@ -29,7 +29,7 @@
       "name": "acrad-studio",
       "source": "./acrad-studio",
       "description": "Acrad Studio: an AI workspace for SAP in the browser pane. Ask about SAP data and get data cards; build Solutions from requirement to Basic Design, Detail Design, tests and ABAP code. Writes to a dev system only when you allow it and click. Needs sap-connect.",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "author": {
         "name": "acradibotC (Nguyen Tuan Anh)"
       }
