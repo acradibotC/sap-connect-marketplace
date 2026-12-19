@@ -1,38 +1,28 @@
 {
   "name": "acradibotC",
-  "owner": {
-    "name": "acradibotC (Nguyen Tuan Anh)"
-  },
-  "metadata": {
-    "description": "SAP tools for Claude Code: one MCP server for every SAP system, skills for Smart Forms and Fiori tests, and a debug replay pane."
-  },
+  "owner": { "name": "acradibotC (Nguyen Tuan Anh)" },
+  "metadata": { "description": "SAP tools for Claude Code: one MCP server for every SAP system, skills for Smart Forms and Fiori tests, and a debug replay pane." },
   "plugins": [
     {
       "name": "sap-connect",
       "source": "./sap-connect",
       "description": "Every SAP system through one MCP server (ADT and SAP GUI): connections on a local page, passwords from KeePassXC, debugging, Smart Forms and Fiori test skills.",
       "version": "0.1.43",
-      "author": {
-        "name": "acradibotC (Nguyen Tuan Anh)"
-      }
+      "author": { "name": "acradibotC (Nguyen Tuan Anh)" }
     },
     {
       "name": "sap-debug-replay",
       "source": "./sap-debug-replay",
       "description": "Records SAP debug sessions run through the sap-connect SAP tool and replays them step by step in a pane: location, stack and variable values.",
       "version": "0.1.5",
-      "author": {
-        "name": "acradibotC (Nguyen Tuan Anh)"
-      }
+      "author": { "name": "acradibotC (Nguyen Tuan Anh)" }
     },
     {
       "name": "acrad-studio",
       "source": "./acrad-studio",
-      "description": "Acrad Studio: an AI workspace for SAP data in the browser pane. Ask in plain language, get answers with data cards. Read-only; needs sap-connect.",
-      "version": "0.2.0",
-      "author": {
-        "name": "acradibotC (Nguyen Tuan Anh)"
-      }
+      "description": "Acrad Studio: an AI workspace for SAP in the browser pane. Ask about SAP data and get data cards; build Solutions from requirement to Basic Design, Detail Design, tests and ABAP code. Writes to a dev system only when you allow it and click. Needs sap-connect.",
+      "version": "0.4.0",
+      "author": { "name": "acradibotC (Nguyen Tuan Anh)" }
     }
   ]
 }
