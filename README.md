@@ -10,7 +10,7 @@ Marketplace for the team. Claude Code only (Windows): `sap-connect` ships `bin/v
 
 ## Install
 
-Prerequisites: Claude Code on Windows, Git with access to this repository (Git Credential Manager signs in once), KeePassXC with the browser integration on, SAP GUI for Windows for the SAP GUI fallback, Node.js for the Smart Form scripts.
+Prerequisites: Claude Code on Windows, Git with access to this repository (Git Credential Manager signs in once), KeePassXC with the browser integration on, SAP GUI for Windows and [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`) for the SAP GUI fallback, Node.js for the Smart Form scripts.
 
 ```
 /plugin marketplace add acradibotC/sap-connect-marketplace

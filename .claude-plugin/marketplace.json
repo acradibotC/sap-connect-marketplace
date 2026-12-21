@@ -11,7 +11,7 @@
       "name": "sap-connect",
       "source": "./sap-connect",
       "description": "Every SAP system through one MCP server (ADT and SAP GUI): connections on a local page, passwords from KeePassXC, debugging, Smart Forms and Fiori test skills.",
-      "version": "0.1.44",
+      "version": "0.1.45",
       "author": {
         "name": "acradibotC (Nguyen Tuan Anh)"
       }

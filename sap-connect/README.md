@@ -44,13 +44,15 @@ Then open the management page with `/sap-connect:sap manage` and add your system
 
 ## Requirements
 
-Windows, Claude Code, KeePassXC with its browser integration (or the Windows Credential Manager), SAP GUI for Windows for the SAP GUI fallback, Node.js for the Smart Form scripts.
+Windows, Claude Code, KeePassXC with its browser integration (or the Windows Credential Manager), SAP GUI for Windows and [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`) for the SAP GUI fallback, Node.js for the Smart Form scripts.
 
 ## Credits
 
 vsp is the work of Alice Vinogradova and contributors ([oisee/vibing-steampunk](https://github.com/oisee/vibing-steampunk), MIT). This plugin packages a fork of it with the connection hub, the management page and the skills, by acradibotC (Nguyen Tuan Anh).
 
 Which SAP objects are released, and their replacements, comes from SAP's [Cloudification Repository](https://github.com/SAP/abap-atc-cr-cv-s4hc) (Apache-2.0, SAP SE or an SAP affiliate company and contributors), repacked in `bin/vsp.exe`. The idea of offering it to an agent is from [ROSA](https://github.com/ClementRingot/ROSA) (MIT).
+
+SAP GUI is driven by [mcp-sap-gui](https://github.com/kts982/mcp-sap-gui) (MIT), which uv downloads on first use; it is not part of this repository.
 
 ## License
 
