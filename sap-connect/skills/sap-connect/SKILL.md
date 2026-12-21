@@ -69,7 +69,7 @@ template:                # creates or replaces .sap/templates/<name>; the old fi
   name: BD.xlsx
   copy_from: .sap/inbox/BD.xlsx   # a file of the project, copied as it is; or content: | for a text file
 ```
-- The project tab also has a chat that runs Claude Code with the same limits (read the project, write proposals only). Files attached there are in `.sap/inbox/`, an Excel file with a `.txt` copy of its cells.
+- The project tab also has a chat that runs Claude Code with the same limits (read the project, write proposals only). Files attached there are in `.sap/inbox/`, an Excel file `x.xlsx` with `x.xlsx.txt` (the list of its sheets, and how to read them) and one Markdown file per sheet in `x.xlsx.sheets/`: read the list first, then only the sheets you need.
 - A project without rules: draft `.sap/naming.yaml` with `status: draft` and, if useful, `rules.md` and `docs.md`, and show them to the user. Set `status: approved` only when the user says so. Shape of `naming.yaml`: `status`, `approved`, `systems`, `ignore_packages`, `default` (a scope id), `variables`, `scopes.<id>` with `title`, `packages`, `rules` (each one line, `- {type: DDLS, pattern: "...", example: ..., source: "...", note: "..."}`) and `exceptions`, and `generated` (names never checked).
 
 ## Permissions and connections
