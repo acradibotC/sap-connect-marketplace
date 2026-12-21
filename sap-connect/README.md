@@ -50,6 +50,8 @@ Windows, Claude Code, KeePassXC with its browser integration (or the Windows Cre
 
 vsp is the work of Alice Vinogradova and contributors ([oisee/vibing-steampunk](https://github.com/oisee/vibing-steampunk), MIT). This plugin packages a fork of it with the connection hub, the management page and the skills, by acradibotC (Nguyen Tuan Anh).
 
+Which SAP objects are released, and their replacements, comes from SAP's [Cloudification Repository](https://github.com/SAP/abap-atc-cr-cv-s4hc) (Apache-2.0, SAP SE or an SAP affiliate company and contributors), repacked in `bin/vsp.exe`. The idea of offering it to an agent is from [ROSA](https://github.com/ClementRingot/ROSA) (MIT).
+
 ## License
 
 MIT, see `LICENSE` at the repository root.

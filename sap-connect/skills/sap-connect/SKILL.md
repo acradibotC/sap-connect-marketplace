@@ -18,6 +18,11 @@ description: How to work on SAP systems through the sap-connect plugin - choosin
    - A read-only system runs SAP GUI read-only. Use another SAP GUI server only if the user asks.
 3. A system marked "no ADT; SAP GUI only" has no ADT channel at all.
 
+## Released objects (ABAP Cloud, Clean Core)
+- Before writing code that uses an SAP table, class, function module or CDS view on BTP or S/4HANA Cloud, ask `SAP(action="analyze", params={"type": "released_api", "names": ["MARA"]})`: whether it is released there and what replaces it. Do not answer from memory.
+- Looking for something to use: `released_search` with English words. Checking existing code: `released_check` with a package, an object or source.
+- The answers come from SAP's published lists. Confirm the finished code with ATC on the system.
+
 ## Logon
 - Passwords come from KeePassXC when a system first needs one. If the answer says KeePassXC is locked, did not answer, or the request was denied, tell the user to unlock it or press Allow, then retry once. Never ask the user for a password and never look for one.
 - A refused logon is not retried by the server, to avoid locking the user: report it and stop using that system until the user has fixed the KeePassXC entry and reconnected (`/mcp`).
