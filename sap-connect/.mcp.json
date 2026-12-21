@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "sap": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/bin/vsp.exe",
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/sca-m.exe",
       "args": ["hub"]
     }
   }

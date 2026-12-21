@@ -10,7 +10,7 @@ Do not open the workbook with a script of your own or print its cells: tables dr
 1. Convert it. The workbook is only read; the same file is converted once and then reused.
 
    ```
-   "${CLAUDE_PLUGIN_ROOT}/bin/vsp.exe" hub excel "<path to the .xlsx>"
+   "${CLAUDE_PLUGIN_ROOT}/bin/sca-m.exe" hub excel "<path to the .xlsx>"
    ```
 
    The answer lists the sheets with their file, length and what to look at twice, and says how to read the marks.
@@ -26,7 +26,7 @@ The list says so under "Look twice": pictures, arrows left out, labels with `?`,
 - Arrows left out, an uncertain label, or an answer that hangs on the layout: print only that sheet and look at the pages you need (needs Excel on this computer).
 
   ```
-  "${CLAUDE_PLUGIN_ROOT}/bin/vsp.exe" hub excel "<path>" --pictures 3,6
+  "${CLAUDE_PLUGIN_ROOT}/bin/sca-m.exe" hub excel "<path>" --pictures 3,6
   ```
 
 - When picture and text differ, tell the user which one you relied on. If you could not check a doubtful place, say that too.

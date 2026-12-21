@@ -1,6 +1,6 @@
 # SAP team plugins for Claude Code
 
-Marketplace for the team. Claude Code only (Windows): `sap-connect` ships `bin/vsp.exe`, a local MCP server.
+Marketplace for the team. Claude Code only (Windows): `sap-connect` ships `bin/sca-m.exe`, a local MCP server.
 
 | Plugin | What it does |
 |---|---|
@@ -42,4 +42,4 @@ then reconnect `sap` in `/mcp`.
 
 ## License
 
-MIT (see `LICENSE`). `bin/vsp.exe` is built from a fork of [oisee/vibing-steampunk](https://github.com/oisee/vibing-steampunk) (MIT, copyright Alice Vinogradova and contributors).
+MIT (see `LICENSE`). `bin/sca-m.exe` is built from [sap-connect-agent](https://github.com/acradibotC/sap-connect-agent), which is based on [oisee/vibing-steampunk](https://github.com/oisee/vibing-steampunk) (MIT, copyright Alice Vinogradova and contributors).

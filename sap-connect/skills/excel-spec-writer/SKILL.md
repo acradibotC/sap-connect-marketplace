@@ -7,7 +7,7 @@ description: Write or update an Excel design document (BD, DD, 基本設計書, 
 
 Do not build the workbook with a script of your own, and do not edit the template file.
 
-1. Read the template (skill `excel-spec-reader`): `"${CLAUDE_PLUGIN_ROOT}/bin/vsp.exe" hub excel "<template.xlsx>"`.
+1. Read the template (skill `excel-spec-reader`): `"${CLAUDE_PLUGIN_ROOT}/bin/sca-m.exe" hub excel "<template.xlsx>"`.
 2. Agree with the user which sheets the new document has: the notes of the project on the template say when each is needed (skill `sap-design-docs`). Make a work folder in the project, or where the user says, and put into it the `.md` files of the sheets the new document shall have. Only these sheets will be in the result. Copy a file and change it when most of it stays; write it new when most of it is new. Keep the file name (`11_x.md` is made like sheet 11 of the template); for a second sheet like it use `11b_y.md`.
 3. Change the text. The notation is the one you read:
    - First line `# sheet name` (at most 31 characters). `> Header block: label = value / ...`: change the values. `> Page footer:` and `> Page header:` hold what is printed on each page, often the old function and date: change the words, keep the codes such as `&L`, `&P`.
@@ -19,7 +19,7 @@ Do not build the workbook with a script of your own, and do not edit the templat
 5. Write the workbook, under a new name:
 
    ```
-   "${CLAUDE_PLUGIN_ROOT}/bin/vsp.exe" hub excel-write "<template.xlsx>" "<work folder>" "<new.xlsx>"
+   "${CLAUDE_PLUGIN_ROOT}/bin/sca-m.exe" hub excel-write "<template.xlsx>" "<work folder>" "<new.xlsx>"
    ```
 
    It says per sheet what was kept, changed and added, and after `!` what came out otherwise than written and which sheets the text names although they are not in the workbook. Correct the text and write again under another name, or tell the user.
