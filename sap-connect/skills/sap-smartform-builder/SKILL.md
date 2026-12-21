@@ -157,6 +157,16 @@ Skill folder (`<SKILL>` below) = `${CLAUDE_SKILL_DIR}`, the folder holding this 
 - `gui_download` fails if the target PDF is open/locked: write to a new file name.
 - The SAP GUI user and the ADT user may differ; objects then belong to the GUI user.
 
+## Debugging a form
+
+When a value, a line or a window of a form is wrong or missing, or the user asks to debug a Smart Form, run it under
+the debugger with its sample data (a server whose `debug` help lists `smartform`):
+`SAP(system=…, action="debug", target="RUN", params={"smartform":"<name>", "data_file":"<out>.data.txt"})`.
+It stops at the end of the initialization, where every computed value can be read. `GET_VARIABLES`, then
+`STEP` `stepRunToLine` into the include /1BCDWB/LSF<number>F01 (`%WI<n>` = a window, `%EV<n>` = a table's rows);
+`SFSY-WINDOWNAME` says which window is being printed. `DETACH` ends it and writes the PDF of that same run: read
+the PDF and compare it with the values. Always finish with `DETACH`.
+
 ## Keeping it cheap
 
 Start each new form in a fresh session with this skill, use the example specs instead of re-reading SAP source,
