@@ -1,7 +1,7 @@
 {
   "name": "acrad-studio",
   "displayName": "Acrad Studio",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "An AI workspace for SAP in the browser pane: ask about SAP data and get data cards, and build Solutions from requirement to Basic Design, Detail Design, tests and ABAP code. Reads SAP through the sap-connect hub; writes approved code to a dev system only when settings.json allows it and you click.",
   "author": { "name": "acradibotC (Nguyen Tuan Anh)" },
   "license": "MIT",
