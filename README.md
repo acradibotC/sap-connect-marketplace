@@ -7,6 +7,7 @@ Marketplace for the team. Claude Code only (Windows): `sap-connect` ships `bin/s
 | `sap-connect` | One MCP server (`SAP`, `SAP_GUI`) for every SAP system: ADT read/edit/debug, SAP GUI fallback, connections managed on a local page (`/sap-connect:sap manage`), passwords from KeePassXC. Skills: `sap-connect`, `sap-smartform-builder`, `fiori-playwright-test`, `excel-spec-reader` and `excel-spec-writer` (Excel design documents to text and back), `sap-design-docs` (BD, DD and code, from the templates of the project), `sap-unit-test` (ABAP Unit: test cases, test class, run and report). |
 | `sap-debug-replay` | Records debug sessions of the `SAP` tool and replays them step by step in a pane (`/sap-replay`). |
 | `sap-smartform-preview` | Shows a Smart Form beside the chat each time Claude runs or debugs it (`/sap-form`): pages, zoom, earlier runs, the sample beside it, and a field to ask for a change. Windows, desktop app. |
+| `sap-unit-test-panel` | Shows ABAP Unit results beside the chat each time Claude runs tests (`/sap-unit`): planned test cases, which have a test, passed or failed, earlier runs. |
 | `acrad-studio` | An AI workspace for SAP data in the browser pane (`/acrad-studio:open`): ask in plain language, get answers with tables and charts. Read-only; uses the `sap-connect` hub, which it starts with `SAP_READ_ONLY`. Needs `sap-connect`. |
 
 ## Install
@@ -18,6 +19,7 @@ Prerequisites: Claude Code on Windows, Git with access to this repository (Git C
 /plugin install sap-connect@acradibotC
 /plugin install sap-debug-replay@acradibotC
 /plugin install sap-smartform-preview@acradibotC
+/plugin install sap-unit-test-panel@acradibotC
 /plugin install acrad-studio@acradibotC
 ```
 

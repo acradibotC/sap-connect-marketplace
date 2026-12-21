@@ -1,0 +1,13 @@
+{
+  "name": "sap-unit-test-panel",
+  "version": "0.1.0",
+  "author": {
+    "name": "acradibotC (Nguyen Tuan Anh)"
+  },
+  "description": "Shows ABAP Unit results beside the chat each time Claude runs tests through sap-connect: the planned test cases, which have a test, which passed or failed, and earlier runs",
+  "license": "MIT",
+  "network": {
+    "hosts": []
+  },
+  "types": "./types/index.d.ts"
+}

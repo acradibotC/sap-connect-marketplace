@@ -35,6 +35,15 @@
       }
     },
     {
+      "name": "sap-unit-test-panel",
+      "source": "./sap-unit-test-panel",
+      "description": "Shows ABAP Unit results beside the chat each time Claude runs tests through sap-connect: the planned test cases, which have a test, which passed or failed, and earlier runs.",
+      "version": "0.1.0",
+      "author": {
+        "name": "acradibotC (Nguyen Tuan Anh)"
+      }
+    },
+    {
       "name": "acrad-studio",
       "source": "./acrad-studio",
       "description": "Acrad Studio: an AI workspace for SAP in the browser pane. Ask about SAP data and get data cards; build Solutions from requirement to Basic Design, Detail Design, tests and ABAP code. Writes to a dev system only when you allow it and click. Needs sap-connect.",
