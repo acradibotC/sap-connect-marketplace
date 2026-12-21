@@ -6,6 +6,7 @@ Marketplace for the team. Claude Code only (Windows): `sap-connect` ships `bin/v
 |---|---|
 | `sap-connect` | One MCP server (`SAP`, `SAP_GUI`) for every SAP system: ADT read/edit/debug, SAP GUI fallback, connections managed on a local page (`/sap-connect:sap manage`), passwords from KeePassXC. Skills: `sap-connect`, `sap-smartform-builder`, `fiori-playwright-test`. |
 | `sap-debug-replay` | Records debug sessions of the `SAP` tool and replays them step by step in a pane (`/sap-replay`). |
+| `sap-smartform-preview` | Shows a Smart Form beside the chat each time Claude runs or debugs it (`/sap-form`): pages, zoom, earlier runs, the sample beside it, and a field to ask for a change. Windows, desktop app. |
 | `acrad-studio` | An AI workspace for SAP data in the browser pane (`/acrad-studio:open`): ask in plain language, get answers with tables and charts. Read-only; uses the `sap-connect` hub, which it starts with `SAP_READ_ONLY`. Needs `sap-connect`. |
 
 ## Install
@@ -16,6 +17,7 @@ Prerequisites: Claude Code on Windows, Git with access to this repository (Git C
 /plugin marketplace add acradibotC/sap-connect-marketplace
 /plugin install sap-connect@acradibotC
 /plugin install sap-debug-replay@acradibotC
+/plugin install sap-smartform-preview@acradibotC
 /plugin install acrad-studio@acradibotC
 ```
 

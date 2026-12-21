@@ -1,0 +1,13 @@
+{
+  "name": "sap-smartform-preview",
+  "version": "0.1.0",
+  "author": {
+    "name": "acradibotC (Nguyen Tuan Anh)"
+  },
+  "description": "Shows an SAP Smart Form beside the chat each time Claude runs it: its pages, earlier runs, the sample it should look like, and a field to ask for a change",
+  "license": "MIT",
+  "network": {
+    "hosts": []
+  },
+  "types": "./types/index.d.ts"
+}

@@ -4,7 +4,7 @@
     "name": "acradibotC (Nguyen Tuan Anh)"
   },
   "metadata": {
-    "description": "SAP tools for Claude Code: one MCP server for every SAP system, skills for Smart Forms and Fiori tests, and a debug replay pane."
+    "description": "SAP tools for Claude Code: one MCP server for every SAP system, skills for Smart Forms and Fiori tests, a debug replay pane and a Smart Form preview pane."
   },
   "plugins": [
     {
@@ -21,6 +21,15 @@
       "source": "./sap-debug-replay",
       "description": "Records SAP debug sessions run through the sap-connect SAP tool and replays them step by step in a pane: location, stack and variable values.",
       "version": "0.1.5",
+      "author": {
+        "name": "acradibotC (Nguyen Tuan Anh)"
+      }
+    },
+    {
+      "name": "sap-smartform-preview",
+      "source": "./sap-smartform-preview",
+      "description": "Shows a Smart Form beside the chat each time Claude runs or debugs it through sap-connect: its pages, earlier runs, the sample it should look like, and a field to ask for a change.",
+      "version": "0.1.0",
       "author": {
         "name": "acradibotC (Nguyen Tuan Anh)"
       }
